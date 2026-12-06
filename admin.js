@@ -138,6 +138,48 @@ function enquiryRows(items, limit = null) {
     </tbody>
   </table>`;
 }
+function renderEnquiries() {
+  const html = enquiryRows(enquiriesCache);
+
+  const enquiryTable = $('enquiryTable');
+  const recentEnquiries = $('recentEnquiries');
+
+  if (enquiryTable) {
+    enquiryTable.innerHTML = html;
+  }
+
+  if (recentEnquiries) {
+    recentEnquiries.innerHTML = enquiryRows(enquiriesCache, 5);
+  }
+
+  document.querySelectorAll('[data-status-id]').forEach(select => {
+    select.addEventListener('change', async (e) => {
+      const id = Number(e.currentTarget.dataset.statusId);
+      const status = e.currentTarget.value;
+
+      const { error } = await db
+        .from('enquiries')
+        .update({ status })
+        .eq('id', id);
+
+      if (error) {
+        showMessage(`Status update failed: ${error.message}`, true);
+        await loadEnquiries();
+        return;
+      }
+
+      const item = enquiriesCache.find(x => x.id === id);
+
+      if (item) {
+        item.status = status;
+      }
+
+      renderEnquiries();
+      renderDashboard();
+      showMessage('Enquiry status updated.');
+    });
+  });
+}
 function renderDashboard() {
   $('statTotal').textContent = enquiriesCache.length;
   $('statNew').textContent = enquiriesCache.filter(x => (x.status || 'New') === 'New').length;
