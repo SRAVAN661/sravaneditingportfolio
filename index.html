@@ -1288,6 +1288,7 @@
       const enquiry = {
         name: String(formData.get("name") || "").trim(),
         email: String(formData.get("email") || "").trim(),
+        phone: String(formData.get("phone") || "").trim(),
         service: String(formData.get("service") || "").trim(),
         message: String(formData.get("message") || "").trim(),
         status: "New"
@@ -1314,6 +1315,7 @@
               email: enquiry.email,
               service: enquiry.service,
               message: enquiry.message
+              phone: enquiry.phone
             }
           }
         );
