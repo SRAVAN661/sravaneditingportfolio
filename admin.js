@@ -93,20 +93,50 @@ async function loadServices() {
 function statusClass(status) { return String(status || 'New').toLowerCase(); }
 function enquiryRows(items, limit = null) {
   const rows = limit ? items.slice(0, limit) : items;
-  if (!rows.length) return '<div class="empty-state">No enquiries yet. New client messages will appear here.</div>';
-  return `<table><thead><tr><th>Client</th><th>Service & message</th><th>Received</th><th>Status</th><th>Reply</th></tr></thead><tbody>${rows.map(item => `<tr><td><strong>${escapeHtml(item.name)}</strong><span class="subtext">${escapeHtml(item.email)}</span></td><td><strong>${escapeHtml(item.service)}</strong><span class="subtext">${escapeHtml(item.message)}</span>${item.budget ? `<span class="subtext">Budget: ${escapeHtml(item.budget)}</span>` : ''}</td><td>${escapeHtml(formatDate(item.created_at))}</td><td><select class="status-select" data-status-id="${item.id}" aria-label="Update status for ${escapeHtml(item.name)}">${['New','Contacted','Completed'].map(s=>`<option ${item.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><a class="small-btn" href="mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent('Re: Your video editing enquiry')}">Email ↗</a></td></tr>`).join('')}</tbody></table>`;
-}
-function renderEnquiries() {
-  const html = enquiryRows(enquiriesCache);
-  $('enquiryTable').innerHTML = html;
-  $('recentEnquiries').innerHTML = enquiryRows(enquiriesCache, 5);
-  document.querySelectorAll('[data-status-id]').forEach(select => select.addEventListener('change', async e => {
-    const id = Number(e.currentTarget.dataset.statusId), status = e.currentTarget.value;
-    const {error} = await db.from('enquiries').update({status}).eq('id', id);
-    if (error) { showMessage(`Status update failed: ${error.message}`, true); await loadEnquiries(); return; }
-    const item = enquiriesCache.find(x => x.id === id); if (item) item.status = status;
-    renderEnquiries(); renderDashboard(); showMessage('Enquiry status updated.');
-  }));
+
+  if (!rows.length) {
+    return '<div class="empty-state">No enquiries yet. New client messages will appear here.</div>';
+  }
+
+  return `<table>
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Service & message</th>
+        <th>Received</th>
+        <th>Status</th>
+        <th>Reply</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map(item => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(item.name)}</strong>
+            <span class="subtext">${escapeHtml(item.email)}</span>
+            ${item.phone ? `
+              <span class="subtext">Phone: ${escapeHtml(item.phone)}</span>
+              <a class="small-btn" href="tel:${encodeURIComponent(item.phone)}">Call Client ↗</a>
+            ` : ''}
+          </td>
+          <td>
+            <strong>${escapeHtml(item.service)}</strong>
+            <span class="subtext">${escapeHtml(item.message)}</span>
+            ${item.budget ? `<span class="subtext">Budget: ${escapeHtml(item.budget)}</span>` : ''}
+          </td>
+          <td>${escapeHtml(formatDate(item.created_at))}</td>
+          <td>
+            <select class="status-select" data-status-id="${item.id}" aria-label="Update status for ${escapeHtml(item.name)}">
+              ${['New','Contacted','Completed'].map(s => `<option ${item.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <a class="small-btn" href="mailto:${encodeURIComponent(item.email)}?subject=${encodeURIComponent('Re: Your video editing enquiry')}">Email ↗</a>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>`;
 }
 function renderDashboard() {
   $('statTotal').textContent = enquiriesCache.length;
