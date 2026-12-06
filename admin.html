@@ -56,10 +56,10 @@
       </section>
 
       <section class="page hidden" id="page-reels">
-        <div class="section-intro"><div><p class="eyebrow">PORTFOLIO CONTENT</p><h1>Reels</h1><p class="muted">Add video links, control visibility and remove old projects.</p></div><button id="showReelForm" class="btn primary">＋ Add reel</button></div>
+        <div class="section-intro"><div><p class="eyebrow">PORTFOLIO CONTENT</p><h1>Reels</h1><p class="muted">Upload videos directly, control visibility and remove old projects.</p></div><button id="showReelForm" class="btn primary">＋ Add reel</button></div>
         <form id="reelForm" class="panel editor-form hidden"><div class="panel-heading"><div><p class="eyebrow">NEW PROJECT</p><h3>Add a reel</h3></div><button type="button" id="hideReelForm" class="icon-btn" aria-label="Close form">×</button></div>
-          <div class="form-grid"><div><label for="reelTitle">Title *</label><input id="reelTitle" required maxlength="120" placeholder="e.g. Campus Cinematic"></div><div><label for="reelCategory">Category</label><input id="reelCategory" maxlength="80" placeholder="e.g. Campus / Event"></div><div class="span-two"><label for="reelUrl">Video URL *</label><input id="reelUrl" type="url" required placeholder="https://.../video.mp4"><small>Use a publicly accessible MP4 URL. Existing repository video paths can also be used.</small></div><div class="span-two"><label for="reelThumb">Thumbnail URL (optional)</label><input id="reelThumb" type="url" placeholder="https://.../thumbnail.jpg"></div><div><label for="reelOrder">Display order</label><input id="reelOrder" type="number" value="0"></div><div class="check-field"><label><input id="reelPublished" type="checkbox" checked> Publish on website</label></div></div>
-          <button class="btn primary" type="submit">Save reel</button><p id="reelFormMessage" class="message"></p>
+          <div class="form-grid"><div><label for="reelTitle">Title *</label><input id="reelTitle" required maxlength="120" placeholder="e.g. Campus Cinematic"></div><div><label for="reelCategory">Category</label><input id="reelCategory" maxlength="80" placeholder="e.g. Campus / Event"></div><div class="span-two"><label for="reelFile">Video file *</label><input id="reelFile" type="file" accept="video/*" required><small>Original file is uploaded without browser-side compression. Large videos use resumable upload. 4K playback depends on the viewer’s device and browser.</small></div><div class="span-two"><label for="reelThumbFile">Custom thumbnail (optional)</label><input id="reelThumbFile" type="file" accept="image/jpeg,image/png,image/webp"><small>If you do not select one, a thumbnail is generated automatically from the video.</small></div><div class="span-two upload-progress hidden" id="uploadProgress"><div class="progress-track"><span id="uploadProgressBar"></span></div><small id="uploadProgressText">Preparing upload…</small></div><div><label for="reelOrder">Display order</label><input id="reelOrder" type="number" value="0"></div><div class="check-field"><label><input id="reelPublished" type="checkbox" checked> Publish on website</label></div></div>
+          <button class="btn primary" type="submit">Upload &amp; save reel</button><p id="reelFormMessage" class="message"></p>
         </form>
         <div id="reelGrid" class="reel-grid"><div class="empty-state">Loading reels…</div></div>
       </section>
@@ -73,5 +73,6 @@
     </section>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
   <script src="admin.js"></script>
 </body></html>
