@@ -919,99 +919,7 @@
           </div>
 
           <div class="reels-track" id="reels-track">
-
-            <!-- 01 Event -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="reel-event.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">01 / EVENT</span>
-                <h3>Event Film</h3>
-                <p>Event highlights and cinematic moments.</p>
-              </div>
-            </article>
-
-            <!-- 02 Celebrations -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="reel-celebrations.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">02 / CELEBRATION</span>
-                <h3>Celebrations</h3>
-                <p>Special moments, edited to remember.</p>
-              </div>
-            </article>
-
-            <!-- 03 Campus -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="campus(1).mp4" type="video/mp4">
-                  <source src="reel-campus.mp4" type="video/mp4">
-                  <source src="campus.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">03 / CAMPUS</span>
-                <h3>Campus Cinematic</h3>
-                <p>Campus life through a cinematic lens.</p>
-              </div>
-            </article>
-
-            <!-- 04 Shoot -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="reel-shoot.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">04 / CINEMATIC</span>
-                <h3>Shoot Edit</h3>
-                <p>Creative shots, rhythm and transitions.</p>
-              </div>
-            </article>
-
-            <!-- 05 Cafe -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="reel-cafe.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">05 / BRAND</span>
-                <h3>Cafe & Brand</h3>
-                <p>Visual storytelling for brands and businesses.</p>
-              </div>
-            </article>
-
-            <!-- 06 Acting -->
-            <article class="reel-card">
-              <div class="reel-video">
-                <video controls playsinline preload="metadata">
-                  <source src="reel-acting.mp4" type="video/mp4">
-                  Your browser does not support video playback.
-                </video>
-              </div>
-              <div class="reel-info">
-                <span class="reel-number">06 / CREATIVE</span>
-                <h3>Acting & Creative</h3>
-                <p>Expressions, mood and visual storytelling.</p>
-              </div>
-            </article>
-
+            <p class="reels-loading" style="color:var(--muted);padding:20px">Loading reels...</p>
           </div>
 
           <p class="scroll-hint">Scroll or swipe to explore all six reels →</p>
@@ -1260,11 +1168,11 @@
     (() => {
       const track = document.getElementById("reels-track");
       if (!track) return;
-      const cards = Array.from(track.querySelectorAll(".reel-card"));
       let frame = 0;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       function updateReelDepth() {
         frame = 0;
+        const cards = Array.from(track.querySelectorAll(".reel-card"));
         if (reduceMotion) {
           cards.forEach(card => {
             card.style.setProperty("--reel-rotate", "0deg");
@@ -1310,6 +1218,55 @@
       SUPABASE_URL,
       SUPABASE_PUBLISHABLE_KEY
     );
+
+    // Load published reels from Supabase. Admin uploads appear here automatically.
+    const publicReelsTrack = document.getElementById("reels-track");
+    const escapeReelText = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    })[char]);
+
+    async function loadPublishedReels() {
+      if (!publicReelsTrack || !supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from("reels")
+        .select("id,title,category,video_url,thumbnail_url,display_order")
+        .eq("is_published", true)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Could not load published reels:", error);
+        publicReelsTrack.innerHTML = '<p style="color:var(--muted);padding:20px">Reels are temporarily unavailable. Please refresh the page.</p>';
+        return;
+      }
+      if (!data || data.length === 0) {
+        publicReelsTrack.innerHTML = '<p style="color:var(--muted);padding:20px">New reels coming soon.</p>';
+        return;
+      }
+
+      publicReelsTrack.innerHTML = data.map((reel, index) => {
+        const title = escapeReelText(reel.title || "Untitled Reel");
+        const category = escapeReelText((reel.category || "CREATIVE").toUpperCase());
+        const videoUrl = escapeReelText(reel.video_url || "");
+        const thumbnail = reel.thumbnail_url ? ` poster="${escapeReelText(reel.thumbnail_url)}"` : "";
+        return `<article class="reel-card">
+          <div class="reel-video"><video controls playsinline preload="metadata"${thumbnail}>
+            <source src="${videoUrl}">Your browser does not support video playback.
+          </video></div>
+          <div class="reel-info"><span class="reel-number">${String(index + 1).padStart(2, "0")} / ${category}</span>
+            <h3>${title}</h3><p>${category === "CREATIVE" ? "Cinematic visuals and creative storytelling." : `${category.charAt(0)}${category.slice(1).toLowerCase()} video edit.`}</p>
+          </div></article>`;
+      }).join("");
+
+      // Keep video behavior for cards created after the page initially loads.
+      publicReelsTrack.querySelectorAll("video").forEach(video => {
+        video.addEventListener("play", () => {
+          publicReelsTrack.querySelectorAll("video").forEach(other => { if (other !== video) other.pause(); });
+        });
+      });
+      publicReelsTrack.dispatchEvent(new Event("reels:updated"));
+    }
+    loadPublishedReels();
 
     contactForm?.addEventListener("submit", async event => {
       event.preventDefault();
