@@ -1284,15 +1284,16 @@
       }
 
       const submitButton = contactForm.querySelector('button[type="submit"]');
-      const formData = new FormData(contactForm);
-      const enquiry = {
-        name: String(formData.get("name") || "").trim(),
-        email: String(formData.get("email") || "").trim(),
-        phone: String(formData.get("phone") || "").trim(),
-        service: String(formData.get("service") || "").trim(),
-        message: String(formData.get("message") || "").trim(),
-        status: "New"
-      };
+const formData = new FormData(contactForm);
+
+const enquiry = {
+  name: String(formData.get("name") || "").trim(),
+  email: String(formData.get("email") || "").trim(),
+  phone: String(formData.get("phone") || "").trim(),
+  service: String(formData.get("service") || "").trim(),
+  message: String(formData.get("message") || "").trim(),
+  status: "New"
+};
 
       submitButton.disabled = true;
       submitButton.textContent = "Sending...";
